@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Programming — Comprehensive Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1A2344;
+    --mid:     #243060;
+    --accent:  #F4A020;
+    --accent2: #E05C2A;
+    --light:   #EEF2FF;
+    --white:   #FFFFFF;
+    --code-bg: #0D1117;
+    --code-fg: #E6EDF3;
+    --keyword: #FF7B72;
+    --string:  #A5D6FF;
+    --comment: #8B949E;
+    --type:    #79C0FF;
+    --number:  #F2CC60;
+    --method:  #D2A8FF;
+  }
+
+  body {
+    font-family: Calibri, Arial, sans-serif;
+    background: #111827;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px 10px 40px;
+    color: var(--white);
+  }
+
+  /* ── Navigation ── */
+  #nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(10,14,30,0.95);
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    z-index: 100;
+    gap: 12px;
+  }
+  #nav button {
+    background: var(--accent);
+    color: var(--navy);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  #nav button:hover { background: var(--accent2); color: var(--white); }
+  #nav button:disabled { background: #444; color: #888; cursor: default; }
+  #slide-counter { font-size: 16px; color: var(--light); letter-spacing: .5px; min-width: 80px; text-align: center; }
+  #toc-btn {
+    background: var(--mid);
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #toc-btn:hover { background: var(--accent); color: var(--navy); }
+  #progress-bar {
+    position: fixed;
+    top: 54px; left: 0;
+    height: 4px;
+    background: var(--accent);
+    transition: width .3s;
+    z-index: 100;
+  }
+
+  /* ── TOC Modal ── */
+  #toc-modal {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+  }
+  #toc-modal.open { display: flex; }
+  #toc-box {
+    background: var(--navy);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 28px 32px;
+    max-width: 560px;
+    width: 92%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  #toc-box h2 { font-size: 22px; color: var(--accent); margin-bottom: 16px; }
+  #toc-box ol { padding-left: 24px; }
+  #toc-box li { margin: 6px 0; }
+  #toc-box a {
+    color: var(--light);
+    text-decoration: none;
+    font-size: 16px;
+    transition: color .15s;
+  }
+  #toc-box a:hover { color: var(--accent); }
+  #toc-close {
+    margin-top: 18px;
+    background: var(--accent);
+    color: var(--navy);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ── Slide Container ── */
+  #slides-wrapper { margin-top: 80px; width: 100%; max-width: 940px; }
+
+  .slide {
+    display: none;
+    background: var(--white);
+    color: var(--navy);
+    border-radius: 14px;
+    overflow: hidden;
+    min-height: 540px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+    animation: fadeIn .3s ease;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  /* ── Slide Header ── */
+  .slide-header {
+    background: var(--navy);
+    padding: 26px 36px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .slide-header h1 {
+    font-size: 30px;
+    color: var(--white);
+    line-height: 1.25;
+  }
+  .slide-num {
+    background: var(--accent);
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 20px;
+    padding: 4px 14px;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  /* ── Slide Body ── */
+  .slide-body {
+    padding: 28px 36px 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Title slide specific */
+  .slide.title-slide .slide-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--mid) 60%, #3B2E88 100%);
+    padding: 60px 36px 50px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .slide.title-slide .slide-header h1 { font-size: 42px; }
+  .slide.title-slide .slide-body { background: var(--light); }
+  .title-tagline { color: var(--accent); font-size: 20px; font-weight: 600; margin-top: 4px; }
+  .title-meta { color: #AAB4CC; font-size: 16px; }
+
+  /* Section divider slide */
+  .slide.section-slide .slide-header {
+    background: linear-gradient(135deg, #1F3A6E 0%, var(--mid) 100%);
+    padding: 70px 36px;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 540px;
+  }
+  .slide.section-slide .slide-header h1 { font-size: 38px; }
+  .section-desc { color: #AAC4FF; font-size: 18px; margin-top: 12px; max-width: 600px; line-height: 1.5; }
+  .slide.section-slide { min-height: unset; }
+
+  /* ── Typography ── */
+  p { font-size: 17px; line-height: 1.6; color: #1A2344; }
+  ul, ol { padding-left: 22px; }
+  li { font-size: 17px; line-height: 1.65; color: #1A2344; margin-bottom: 4px; }
+  li strong { color: var(--navy); }
+  h2 { font-size: 20px; color: var(--mid); margin-bottom: 6px; font-weight: 700; }
+  h3 { font-size: 18px; color: var(--accent2); margin-bottom: 4px; font-weight: 700; }
+
+  /* ── Code block ── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    line-height: 1.55;
+    border-left: 4px solid var(--accent);
+  }
+  code { font-family: "Courier New", Courier, monospace; font-size: 15px; }
+  .kw  { color: var(--keyword); font-weight: bold; }
+  .ty  { color: var(--type); }
+  .st  { color: var(--string); }
+  .cm  { color: var(--comment); font-style: italic; }
+  .nm  { color: var(--number); }
+  .mt  { color: var(--method); }
+
+  /* ── Layout helpers ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .card {
+    background: var(--light);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border-top: 3px solid var(--accent);
+  }
+  .card h3 { font-size: 17px; color: var(--mid); margin-bottom: 6px; }
+  .card p, .card li { font-size: 16px; }
+  .badge {
+    display: inline-block;
+    background: var(--navy);
+    color: var(--accent);
+    border-radius: 5px;
+    padding: 2px 10px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .highlight-box {
+    background: #FFF8E7;
+    border-left: 5px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+  }
+  .highlight-box p { font-size: 17px; color: #4A3000; }
+  .info-row { display: flex; gap: 12px; align-items: flex-start; }
+  .info-row .icon { font-size: 26px; flex-shrink: 0; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th { background: var(--navy); color: var(--accent); padding: 10px 14px; text-align: left; font-size: 16px; }
+  td { padding: 9px 14px; border-bottom: 1px solid #D8DFEE; color: var(--navy); }
+  tr:nth-child(even) td { background: var(--light); }
+
+  /* ── Keyboard shortcut hint ── */
+  #key-hint {
+    margin-top: 14px;
+    font-size: 15px;
+    color: #8899BB;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<div id="nav">
+  <button id="btn-prev" onclick="changeSlide(-1)">◀ Prev</button>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button id="toc-btn" onclick="toggleToc()">☰ Contents</button>
+    <span id="slide-counter">1 / 25</span>
+  </div>
+  <button id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+<div id="progress-bar"></div>
+
+<!-- TOC Modal -->
+<div id="toc-modal">
+  <div id="toc-box">
+    <h2>📋 Table of Contents</h2>
+    <ol id="toc-list"></ol>
+    <button id="toc-close" onclick="toggleToc()">Close</button>
+  </div>
+</div>
+
+<div id="slides-wrapper">
+
+<!-- ═══════════════════════════════ SLIDE 1 ═══════════════════════════════ -->
+<div class="slide title-slide active" data-title="Title — Java Programming">
+  <div class="slide-header">
+    <div>
+      <h1>Java Programming</h1>
+      <div class="title-tagline">Concepts · Constructs · Code</div>
+      <div class="title-meta" style="margin-top:18px;">A comprehensive 25-slide reference deck</div>
+    </div>
+    <div class="slide-num">1 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card">
+        <h3>🧱 Foundations</h3>
+        <p>JVM architecture, data types, operators, control flow</p>
+      </div>
+      <div class="card">
+        <h3>🔷 OOP</h3>
+        <p>Classes, inheritance, polymorphism, interfaces, encapsulation</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Advanced</h3>
+        <p>Generics, collections, streams, concurrency, exceptions</p>
+      </div>
+    </div>
+    <div class="highlight-box">
+      <p>💡 Use <strong>◀ ▶</strong> buttons or <strong>← →</strong> arrow keys to navigate. Click <strong>☰ Contents</strong> to jump to any slide.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 2 ═══════════════════════════════ -->
+<div class="slide" data-title="Java Architecture & JVM">
+  <div class="slide-header">
+    <h1>Java Architecture &amp; the JVM</h1>
+    <div class="slide-num">2 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Write Once, Run Anywhere</h2>
+        <ul>
+          <li><strong>Source (.java)</strong> → compiled by <code>javac</code> → <strong>Bytecode (.class)</strong></li>
+          <li>JVM interprets/JIT-compiles bytecode at runtime</li>
+          <li>Platform-independent; JVM is platform-specific</li>
+        </ul>
+        <br>
+        <h2>JVM Core Subsystems</h2>
+        <ul>
+          <li><strong>Class Loader</strong> — loads, links, initialises classes</li>
+          <li><strong>Runtime Data Areas</strong> — Heap, Stack, Method Area, PC Registers</li>
+          <li><strong>Execution Engine</strong> — Interpreter + JIT + GC</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#EEF2FF;">
+        <h3>JVM Memory Model</h3>
+        <table>
+          <tr><th>Area</th><th>Contents</th></tr>
+          <tr><td>Heap</td><td>Objects, instance fields</td></tr>
+          <tr><td>Stack</td><td>Frames, local vars</td></tr>
+          <tr><td>Method Area</td><td>Class metadata, statics</td></tr>
+          <tr><td>PC Register</td><td>Current bytecode address</td></tr>
+          <tr><td>Native Stack</td><td>Native method calls</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="highlight-box"><p>🔑 JDK ⊃ JRE ⊃ JVM — the JDK includes the compiler; JRE provides the runtime; JVM executes bytecode.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 3 ═══════════════════════════════ -->
+<div class="slide" data-title="Primitive Data Types & Variables">
+  <div class="slide-header">
+    <h1>Primitive Data Types &amp; Variables</h1>
+    <div class="slide-num">3 / 25</div>
+  </div>
+  <div class="slide-body">
+    <table>
+      <tr><th>Type</th><th>Size</th><th>Range / Default</th><th>Example literal</th></tr>
+      <tr><td><code>byte</code></td><td>8-bit</td><td>−128 … 127 / 0</td><td><code>byte b = 100;</code></td></tr>
+      <tr><td><code>short</code></td><td>16-bit</td><td>−32 768 … 32 767 / 0</td><td><code>short s = 1000;</code></td></tr>
+      <tr><td><code>int</code></td><td>32-bit</td><td>±2.1 × 10⁹ / 0</td><td><code>int i = 42;</code></td></tr>
+      <tr><td><code>long</code></td><td>64-bit</td><td>±9.2 × 10¹⁸ / 0L</td><td><code>long l = 9L;</code></td></tr>
+      <tr><td><code>float</code></td><td>32-bit IEEE 754</td><td>~6-7 decimal digits / 0.0f</td><td><code>float f = 3.14f;</code></td></tr>
+      <tr><td><code>double</code></td><td>64-bit IEEE 754</td><td>~15-16 digits / 0.0d</td><td><code>double d = 3.14;</code></td></tr>
+      <tr><td><code>char</code></td><td>16-bit Unicode</td><td>'\u0000' … '\uFFFF'</td><td><code>char c = 'A';</code></td></tr>
+      <tr><td><code>boolean</code></td><td>1-bit</td><td>true / false</td><td><code>boolean ok = true;</code></td></tr>
+    </table>
+    <pre><code><span class="cm">// Variable declaration, initialisation, type inference (Java 10+)</span>
+<span class="kw">var</span> name  = <span class="st">"Alice"</span>;         <span class="cm">// String inferred</span>
+<span class="kw">final</span> <span class="ty">double</span> PI = <span class="nm">3.14159</span>;  <span class="cm">// constant</span>
+<span class="ty">int</span> x = <span class="nm">0xFF</span>, y = <span class="nm">0b1010</span>, z = <span class="nm">1_000_000</span>; <span class="cm">// hex, binary, underscores</span></code></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 4 ═══════════════════════════════ -->
+<div class="slide" data-title="Operators & Expressions">
+  <div class="slide-header">
+    <h1>Operators &amp; Expressions</h1>
+    <div class="slide-num">4 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Operator Categories</h2>
+        <ul>
+          <li><strong>Arithmetic:</strong> <code>+ - * / % ++ --</code></li>
+          <li><strong>Relational:</strong> <code>== != &lt; &gt; &lt;= &gt;=</code></li>
+          <li><strong>Logical:</strong> <code>&amp;&amp; || ! &amp; |</code> (short-circuit vs bitwise)</li>
+          <li><strong>Bitwise:</strong> <code>&amp; | ^ ~ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code></li>
+          <li><strong>Assignment:</strong> <code>= += -= *= /= %=</code></li>
+          <li><strong>Ternary:</strong> <code>cond ? expr1 : expr2</code></li>
+          <li><strong>instanceof:</strong> type-check + pattern (Java 16+)</li>
+        </ul>
+      </div>
+      <div>
+        <pre><code><span class="ty">int</span> a = <span class="nm">10</span>, b = <span class="nm">3</span>;
+<span class="ty">int</span> q = a / b;           <span class="cm">// 3 (integer div)</span>
+<span class="ty">int</span> r = a % b;           <span class="cm">// 1</span>
+<span class="ty">boolean</span> ok = a &gt; b &amp;&amp; b != <span class="nm">0</span>;
+
+<span class="cm">// Ternary</span>
+<span class="ty">String</span> s = (a &gt; b) ? <span class="st">"gt"</span> : <span class="st">"le"</span>;
+
+<span class="cm">// Pattern instanceof (Java 16+)</span>
+<span class="ty">Object</span> obj = <span class="st">"hello"</span>;
+<span class="kw">if</span> (obj <span class="kw">instanceof</span> <span class="ty">String</span> str)
+    System.out.<span class="mt">println</span>(str.<span class="mt">toUpperCase</span>());
+
+<span class="cm">// Bitwise shift</span>
+<span class="ty">int</span> x = <span class="nm">1</span> &lt;&lt; <span class="nm">4</span>;          <span class="cm">// 16</span></code></pre>
+      </div>
+    </div>
+    <div class="highlight-box"><p>⚠️ <code>==</code> compares <em>object references</em> for non-primitives; use <code>.equals()</code> for value equality.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 5 ═══════════════════════════════ -->
+<div class="slide" data-title="Control Flow — Conditionals & Loops">
+  <div class="slide-header">
+    <h1>Control Flow — Conditionals &amp; Loops</h1>
+    <div class="slide-num">5 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <pre><code><span class="cm">// if-else if-else</span>
+<span class="kw">if</span> (score &gt;= <span class="nm">90</span>)       grade = <span class="st">'A'</span>;
+<span class="kw">else if</span> (score &gt;= <span class="nm">75</span>) grade = <span class="st">'B'</span>;
+<span class="kw">else</span>                   grade = <span class="st">'C'</span>;
+
+<span class="cm">// Switch expression (Java 14+)</span>
+<span class="ty">String</span> day = <span class="kw">switch</span> (n) {
+    <span class="kw">case</span> <span class="nm">1</span> -&gt; <span class="st">"Mon"</span>;
+    <span class="kw">case</span> <span class="nm">2</span> -&gt; <span class="st">"Tue"</span>;
+    <span class="kw">default</span> -&gt; <span class="st">"Other"</span>;
+};</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="cm">// for loop</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">5</span>; i++) { ... }
+
+<span class="cm">// enhanced for-each</span>
+<span class="kw">for</span> (<span class="ty">int</span> x : arr) System.out.<span class="mt">println</span>(x);
+
+<span class="cm">// while / do-while</span>
+<span class="kw">while</span> (cond) { ... }
+<span class="kw">do</span> { ... } <span class="kw">while</span> (cond);
+
+<span class="cm">// labelled break / continue</span>
+<span class="ty">outer:</span>
+<span class="kw">for</span> (<span class="ty">int</span> i=<span class="nm">0</span>; i&lt;<span class="nm">3</span>; i++)
+  <span class="kw">for</span> (<span class="ty">int</span> j=<span class="nm">0</span>; j&lt;<span class="nm">3</span>; j++)
+    <span class="kw">if</span> (j==<span class="nm">1</span>) <span class="kw">break</span> outer;</code></pre>
+      </div>
+    </div>
+    <div class="highlight-box"><p>Java 21 introduced <strong>pattern matching in switch</strong>, allowing type patterns and guarded patterns: <code>case Integer i when i &gt; 0 → ...</code></p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 6 ═══════════════════════════════ -->
+<div class="slide" data-title="Arrays & Strings">
+  <div class="slide-header">
+    <h1>Arrays &amp; Strings</h1>
+    <div class="slide-num">6 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Arrays</h2>
+        <pre><code><span class="ty">int</span>[] a = {<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>};
+<span class="ty">int</span>[][] matrix = <span class="kw">new</span> <span class="ty">int</span>[<span class="nm">3</span>][<span class="nm">4</span>];
+Arrays.<span class="mt">sort</span>(a);
+Arrays.<span class="mt">copyOf</span>(a, <span class="nm">5</span>);
+System.<span class="mt">arraycopy</span>(src,<span class="nm">0</span>,dst,<span class="nm">0</span>,n);</code></pre>
+        <ul>
+          <li>Fixed-size; 0-indexed</li>
+          <li><code>a.length</code> (field, not method)</li>
+          <li><code>java.util.Arrays</code> utility class</li>
+        </ul>
+      </div>
+      <div>
+        <h2>String (immutable)</h2>
+        <pre><code><span class="ty">String</span> s = <span class="st">"Hello"</span>;
+s.<span class="mt">length</span>(); s.<span class="mt">charAt</span>(<span class="nm">0</span>);
+s.<span class="mt">substring</span>(<span class="nm">1</span>,<span class="nm">3</span>);
+s.<span class="mt">contains</span>(<span class="st">"ell"</span>);
+s.<span class="mt">replace</span>(<span class="st">"l"</span>,<span class="st">"L"</span>);
+s.<span class="mt">split</span>(<span class="st">","</span>);
+
+<span class="cm">// StringBuilder (mutable)</span>
+<span class="ty">StringBuilder</span> sb = <span class="kw">new</span> <span class="ty">StringBuilder</span>();
+sb.<span class="mt">append</span>(<span class="st">"a"</span>).<span class="mt">append</span>(<span class="nm">1</span>);
+sb.<span class="mt">toString</span>();
+
+<span class="cm">// Text blocks (Java 15+)</span>
+<span class="ty">String</span> json = <span class="st">"""
+  { "key": "val" }
+  """</span>;</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 7 ═══════════════════════════════ -->
+<div class="slide section-slide" data-title="§ Object-Oriented Programming">
+  <div class="slide-header">
+    <div class="slide-num" style="background:var(--accent);color:var(--navy);">7 / 25</div>
+    <h1 style="margin-top:18px;">Object-Oriented Programming</h1>
+    <div class="section-desc">Java is class-based and object-oriented. The four pillars — <strong>Encapsulation, Abstraction, Inheritance, Polymorphism</strong> — drive its design philosophy.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 8 ═══════════════════════════════ -->
+<div class="slide" data-title="Classes & Objects">
+  <div class="slide-header">
+    <h1>Classes &amp; Objects</h1>
+    <div class="slide-num">8 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <pre><code><span class="kw">public class</span> <span class="ty">BankAccount</span> {
+  <span class="cm">// Fields</span>
+  <span class="kw">private</span> <span class="ty">String</span> owner;
+  <span class="kw">private</span> <span class="ty">double</span> balance;
+
+  <span class="cm">// Constructor</span>
+  <span class="kw">public</span> <span class="ty">BankAccount</span>(<span class="ty">String</span> owner,
+                      <span class="ty">double</span> balance) {
+    <span class="kw">this</span>.owner   = owner;
+    <span class="kw">this</span>.balance = balance;
+  }
+
+  <span class="cm">// Method</span>
+  <span class="kw">public void</span> <span class="mt">deposit</span>(<span class="ty">double</span> amount) {
+    <span class="kw">if</span> (amount &gt; <span class="nm">0</span>) balance += amount;
+  }
+
+  <span class="cm">// Getter</span>
+  <span class="kw">public double</span> <span class="mt">getBalance</span>() {
+    <span class="kw">return</span> balance;
+  }
+}</code></pre>
+      </div>
+      <div>
+        <h2>Instantiation &amp; Usage</h2>
+        <pre><code><span class="ty">BankAccount</span> acc =
+    <span class="kw">new</span> <span class="ty">BankAccount</span>(<span class="st">"Alice"</span>, <span class="nm">500.0</span>);
+acc.<span class="mt">deposit</span>(<span class="nm">200.0</span>);
+System.out.<span class="mt">println</span>(
+    acc.<span class="mt">getBalance</span>()); <span class="cm">// 700.0</span></code></pre>
+        <br>
+        <h2>Key Concepts</h2>
+        <ul>
+          <li><code>this</code> — current instance reference</li>
+          <li><code>static</code> members — class-level, not instance-level</li>
+          <li><strong>Constructor overloading</strong> — multiple signatures</li>
+          <li><code>toString()</code>, <code>equals()</code>, <code>hashCode()</code> — Object methods to override</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 9 ═══════════════════════════════ -->
+<div class="slide" data-title="Encapsulation & Access Modifiers">
+  <div class="slide-header">
+    <h1>Encapsulation &amp; Access Modifiers</h1>
+    <div class="slide-num">9 / 25</div>
+  </div>
+  <div class="slide-body">
+    <table>
+      <tr><th>Modifier</th><th>Class</th><th>Package</th><th>Subclass</th><th>World</th></tr>
+      <tr><td><code>public</code></td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td><code>protected</code></td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>(package)</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+      <tr><td><code>private</code></td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+    </table>
+    <div class="two-col" style="margin-top:4px;">
+      <pre><code><span class="kw">public class</span> <span class="ty">Person</span> {
+  <span class="kw">private</span> <span class="ty">int</span> age;        <span class="cm">// hidden</span>
+
+  <span class="kw">public void</span> <span class="mt">setAge</span>(<span class="ty">int</span> age) {
+    <span class="kw">if</span> (age &gt;= <span class="nm">0</span> &amp;&amp; age &lt;= <span class="nm">150</span>)
+      <span class="kw">this</span>.age = age;    <span class="cm">// validated</span>
+  }
+  <span class="kw">public int</span> <span class="mt">getAge</span>() { <span class="kw">return</span> age; }
+}</code></pre>
+      <div>
+        <h2>Best Practices</h2>
+        <ul>
+          <li>Declare fields <code>private</code>; expose via getters/setters</li>
+          <li>Validate in setters to maintain invariants</li>
+          <li>Prefer <strong>immutability</strong>: <code>final</code> fields, no setters</li>
+          <li>Use <strong>Records</strong> (Java 16+) for compact immutable DTOs</li>
+        </ul>
+        <pre><code><span class="cm">// Record (Java 16+)</span>
+<span class="kw">record</span> <span class="ty">Point</span>(<span class="ty">int</span> x, <span class="ty">int</span> y) {}
+<span class="ty">Point</span> p = <span class="kw">new</span> <span class="ty">Point</span>(<span class="nm">3</span>, <span class="nm">4</span>);
+p.x(); p.y(); <span class="cm">// accessors auto-generated</span></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 10 ═══════════════════════════════ -->
+<div class="slide" data-title="Inheritance & Method Overriding">
+  <div class="slide-header">
+    <h1>Inheritance &amp; Method Overriding</h1>
+    <div class="slide-num">10 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <pre><code><span class="kw">public class</span> <span class="ty">Animal</span> {
+  <span class="kw">protected</span> <span class="ty">String</span> name;
+  <span class="kw">public</span> <span class="ty">Animal</span>(<span class="ty">String</span> name) {
+    <span class="kw">this</span>.name = name;
+  }
+  <span class="kw">public</span> <span class="ty">String</span> <span class="mt">speak</span>() {
+    <span class="kw">return</span> <span class="st">"..."</span>;
+  }
+}
+
+<span class="kw">public class</span> <span class="ty">Dog</span> <span class="kw">extends</span> <span class="ty">Animal</span> {
+  <span class="kw">public</span> <span class="ty">Dog</span>(<span class="ty">String</span> name) {
+    <span class="kw">super</span>(name);   <span class="cm">// parent constructor</span>
+  }
+  <span class="kw">@Override</span>
+  <span class="kw">public</span> <span class="ty">String</span> <span class="mt">speak</span>() {
+    <span class="kw">return</span> name + <span class="st">" says Woof!"</span>;
+  }
+}</code></pre>
+      </div>
+      <div>
+        <h2>Key Rules</h2>
+        <ul>
+          <li>Java supports <strong>single inheritance</strong> only</li>
+          <li><code>super</code> accesses parent members/constructors</li>
+          <li><code>@Override</code> annotation enforces compile-time check</li>
+          <li><code>final</code> class/method — prevents extension/override</li>
+          <li>All classes extend <code>Object</code> implicitly</li>
+        </ul>
+        <br>
+        <h2>Constructor Chaining</h2>
+        <pre><code><span class="cm">// this() — same class</span>
+<span class="kw">public</span> <span class="ty">Dog</span>() { <span class="kw">this</span>(<span class="st">"Rex"</span>); }
+
+<span class="cm">// super() must be 1st stmt in subclass ctor</span></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 11 ═══════════════════════════════ -->
+<div class="slide" data-title="Polymorphism — Overloading vs Overriding">
+  <div class="slide-header">
+    <h1>Polymorphism — Overloading vs Overriding</h1>
+    <div class="slide-num">11 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Method Overloading (compile-time)</h2>
+        <pre><code><span class="kw">class</span> <span class="ty">Calc</span> {
+  <span class="ty">int</span>    <span class="mt">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b)      { <span class="kw">return</span> a+b; }
+  <span class="ty">double</span> <span class="mt">add</span>(<span class="ty">double</span> a, <span class="ty">double</span> b){ <span class="kw">return</span> a+b; }
+  <span class="ty">int</span>    <span class="mt">add</span>(<span class="ty">int</span> a,<span class="ty">int</span> b,<span class="ty">int</span> c)  { <span class="kw">return</span> a+b+c; }
+}</code></pre>
+        <ul>
+          <li>Same name, different parameter list</li>
+          <li>Resolved at <strong>compile time</strong></li>
+          <li>Return type alone cannot differentiate</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Dynamic Dispatch (runtime)</h2>
+        <pre><code><span class="ty">Animal</span>[] zoo = {
+    <span class="kw">new</span> <span class="ty">Dog</span>(<span class="st">"Rex"</span>),
+    <span class="kw">new</span> <span class="ty">Cat</span>(<span class="st">"Mew"</span>)
+};
+<span class="kw">for</span> (<span class="ty">Animal</span> a : zoo)
+    System.out.<span class="mt">println</span>(a.<span class="mt">speak</span>());
+<span class="cm">// Rex says Woof!
+// Mew says Meow!</span></code></pre>
+        <ul>
+          <li>Reference type is <code>Animal</code>; actual type drives dispatch</li>
+          <li>Enables <strong>Liskov Substitution Principle</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight-box"><p>💡 Prefer <strong>programming to an interface/supertype</strong> to maximise polymorphic flexibility.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 12 ═══════════════════════════════ -->
+<div class="slide" data-title="Abstract Classes & Interfaces">
+  <div class="slide-header">
+    <h1>Abstract Classes &amp; Interfaces</h1>
+    <div class="slide-num">12 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Abstract Class</h2>
+        <pre><code><span class="kw">abstract class</span> <span class="ty">Shape</span> {
+  <span class="kw">abstract double</span> <span class="mt">area</span>();  <span class="cm">// must implement</span>
+  <span class="kw">void</span> <span class="mt">print</span>() {           <span class="cm">// shared impl</span>
+    System.out.<span class="mt">printf</span>(<span class="st">"Area=%.2f%n"</span>, <span class="mt">area</span>());
+  }
+}
+<span class="kw">class</span> <span class="ty">Circle</span> <span class="kw">extends</span> <span class="ty">Shape</span> {
+  <span class="ty">double</span> r;
+  <span class="ty">Circle</span>(<span class="ty">double</span> r) { <span class="kw">this</span>.r = r; }
+  <span class="kw">double</span> <span class="mt">area</span>() { <span class="kw">return</span> Math.PI * r * r; }
+}</code></pre>
+      </div>
+      <div>
+        <h2>Interface (Java 8+)</h2>
+        <pre><code><span class="kw">interface</span> <span class="ty">Drawable</span> {
+  <span class="kw">void</span> <span class="mt">draw</span>();                    <span class="cm">// abstract</span>
+  <span class="kw">default void</span> <span class="mt">describe</span>() {      <span class="cm">// default impl</span>
+    System.out.<span class="mt">println</span>(<span class="st">"Drawable"</span>);
+  }
+  <span class="kw">static</span> <span class="ty">Drawable</span> <span class="mt">noop</span>() {      <span class="cm">// factory</span>
+    <span class="kw">return</span> () -&gt; {};
+  }
+}
+<span class="kw">class</span> <span class="ty">Rect</span> <span class="kw">extends</span> <span class="ty">Shape</span>
+           <span class="kw">implements</span> <span class="ty">Drawable</span> {
+  <span class="kw">public void</span> <span class="mt">draw</span>() { ... }
+  <span class="kw">double</span> <span class="mt">area</span>() { <span class="kw">return</span> w * h; }
+}</code></pre>
+      </div>
+    </div>
+    <table style="margin-top:4px;">
+      <tr><th>Feature</th><th>Abstract Class</th><th>Interface</th></tr>
+      <tr><td>State (fields)</td><td>✅</td><td>Only constants</td></tr>
+      <tr><td>Constructor</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Multiple inheritance</td><td>❌</td><td>✅ (multi-implement)</td></tr>
+      <tr><td>Default methods</td><td>N/A</td><td>✅ (Java 8+)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 13 ═══════════════════════════════ -->
+<div class="slide" data-title="Exception Handling">
+  <div class="slide-header">
+    <h1>Exception Handling</h1>
+    <div class="slide-num">13 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Hierarchy</h2>
+        <ul>
+          <li><code>Throwable</code>
+            <ul>
+              <li><code>Error</code> — JVM errors, don't catch</li>
+              <li><code>Exception</code>
+                <ul>
+                  <li><code>RuntimeException</code> — unchecked</li>
+                  <li>Others — checked (must declare/catch)</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <br>
+        <h2>Custom Exception</h2>
+        <pre><code><span class="kw">class</span> <span class="ty">InsufficientFundsException</span>
+    <span class="kw">extends</span> <span class="ty">Exception</span> {
+  <span class="ty">InsufficientFundsException</span>(<span class="ty">String</span> msg) {
+    <span class="kw">super</span>(msg);
+  }
+}</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="kw">try</span> {
+  <span class="ty">int</span>[] arr = <span class="kw">new</span> <span class="ty">int</span>[<span class="nm">5</span>];
+  arr[<span class="nm">10</span>] = <span class="nm">1</span>;           <span class="cm">// throws AIOOBE</span>
+  riskyMethod();
+} <span class="kw">catch</span> (<span class="ty">ArrayIndexOutOfBoundsException</span> e) {
+  System.err.<span class="mt">println</span>(e.<span class="mt">getMessage</span>());
+} <span class="kw">catch</span> (<span class="ty">IOException</span> | <span class="ty">SQLException</span> e) {
+  <span class="cm">// multi-catch (Java 7+)</span>
+} <span class="kw">finally</span> {
+  <span class="cm">// always executes</span>
+}
+
+<span class="cm">// try-with-resources (Java 7+)</span>
+<span class="kw">try</span> (<span class="ty">FileReader</span> fr =
+         <span class="kw">new</span> <span class="ty">FileReader</span>(<span class="st">"f.txt"</span>)) {
+  <span class="cm">// fr auto-closed on exit</span>
+} <span class="kw">catch</span> (<span class="ty">IOException</span> e) { ... }</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 14 ═══════════════════════════════ -->
+<div class="slide" data-title="Generics">
+  <div class="slide-header">
+    <h1>Generics</h1>
+    <div class="slide-num">14 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Generic Class &amp; Method</h2>
+        <pre><code><span class="kw">public class</span> <span class="ty">Pair</span>&lt;<span class="ty">A</span>, <span class="ty">B</span>&gt; {
+  <span class="kw">private final</span> <span class="ty">A</span> first;
+  <span class="kw">private final</span> <span class="ty">B</span> second;
+  <span class="kw">public</span> <span class="ty">Pair</span>(<span class="ty">A</span> first, <span class="ty">B</span> second) {
+    <span class="kw">this</span>.first = first;
+    <span class="kw">this</span>.second = second;
+  }
+  <span class="kw">public</span> <span class="ty">A</span> <span class="mt">first</span>()  { <span class="kw">return</span> first; }
+  <span class="kw">public</span> <span class="ty">B</span> <span class="mt">second</span>() { <span class="kw">return</span> second; }
+}
+
+<span class="ty">Pair</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; p =
+    <span class="kw">new</span> <span class="ty">Pair</span>&lt;&gt;(<span class="st">"Alice"</span>, <span class="nm">30</span>);</code></pre>
+      </div>
+      <div>
+        <h2>Bounded Type Parameters</h2>
+        <pre><code><span class="cm">// Upper bound</span>
+&lt;<span class="ty">T</span> <span class="kw">extends</span> <span class="ty">Comparable</span>&lt;<span class="ty">T</span>&gt;&gt;
+<span class="ty">T</span> <span class="mt">max</span>(<span class="ty">T</span> a, <span class="ty">T</span> b) {
+  <span class="kw">return</span> a.<span class="mt">compareTo</span>(b) &gt;= <span class="nm">0</span> ? a : b;
+}
+
+<span class="cm">// Wildcards</span>
+<span class="ty">List</span>&lt;? <span class="kw">extends</span> <span class="ty">Number</span>&gt;  <span class="cm">// read-only (covariant)</span>
+<span class="ty">List</span>&lt;? <span class="kw">super</span>   <span class="ty">Integer</span>&gt; <span class="cm">// write-safe (contravariant)</span></code></pre>
+        <br>
+        <div class="highlight-box"><p>⚠️ Generics are erased at runtime (<em>type erasure</em>). <code>new T()</code> and <code>T[]</code> are illegal.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 15 ═══════════════════════════════ -->
+<div class="slide" data-title="Collections Framework">
+  <div class="slide-header">
+    <h1>Collections Framework</h1>
+    <div class="slide-num">15 / 25</div>
+  </div>
+  <div class="slide-body">
+    <table>
+      <tr><th>Interface</th><th>Impl (common)</th><th>Ordered?</th><th>Duplicates?</th><th>Thread-safe?</th></tr>
+      <tr><td><code>List</code></td><td><code>ArrayList, LinkedList</code></td><td>✅ insertion</td><td>✅</td><td>❌</td></tr>
+      <tr><td><code>Set</code></td><td><code>HashSet, LinkedHashSet, TreeSet</code></td><td>❌/✅</td><td>❌</td><td>❌</td></tr>
+      <tr><td><code>Map</code></td><td><code>HashMap, TreeMap, LinkedHashMap</code></td><td>❌/✅</td><td>Keys ❌</td><td>❌</td></tr>
+      <tr><td><code>Queue/Deque</code></td><td><code>ArrayDeque, PriorityQueue</code></td><td>FIFO/priority</td><td>✅</td><td>❌</td></tr>
+    </table>
+    <pre style="margin-top:10px;"><code><span class="ty">List</span>&lt;<span class="ty">String</span>&gt; list = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;(List.<span class="mt">of</span>(<span class="st">"a"</span>,<span class="st">"b"</span>,<span class="st">"c"</span>));
+list.<span class="mt">add</span>(<span class="st">"d"</span>); list.<span class="mt">remove</span>(<span class="nm">0</span>); list.<span class="mt">get</span>(<span class="nm">1</span>);
+
+<span class="ty">Map</span>&lt;<span class="ty">String</span>,<span class="ty">Integer</span>&gt; map = <span class="kw">new</span> <span class="ty">HashMap</span>&lt;&gt;();
+map.<span class="mt">put</span>(<span class="st">"x"</span>, <span class="nm">1</span>);
+map.<span class="mt">getOrDefault</span>(<span class="st">"y"</span>, <span class="nm">0</span>);
+map.<span class="mt">forEach</span>((k,v) -&gt; System.out.<span class="mt">println</span>(k + <span class="st">"="</span> + v));
+
+<span class="ty">Collections</span>.<span class="mt">sort</span>(list);          <span class="cm">// mutating sort</span>
+<span class="ty">Collections</span>.<span class="mt">unmodifiableList</span>(list); <span class="cm">// read-only view</span></code></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 16 ═══════════════════════════════ -->
+<div class="slide" data-title="Lambda Expressions & Functional Interfaces">
+  <div class="slide-header">
+    <h1>Lambda Expressions &amp; Functional Interfaces</h1>
+    <div class="slide-num">16 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Lambda Syntax</h2>
+        <pre><code><span class="cm">// (params) -> expression</span>
+<span class="ty">Runnable</span> r = () -&gt; System.out.<span class="mt">println</span>(<span class="st">"Hi"</span>);
+
+<span class="ty">Comparator</span>&lt;<span class="ty">String</span>&gt; cmp =
+    (a, b) -&gt; a.<span class="mt">compareTo</span>(b);
+
+<span class="cm">// Block body</span>
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; printer = s -&gt; {
+    System.out.<span class="mt">println</span>(s.<span class="mt">toUpperCase</span>());
+};
+
+<span class="cm">// Method reference</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>,<span class="ty">Integer</span>&gt; len =
+    <span class="ty">String</span>::<span class="mt">length</span>;</code></pre>
+      </div>
+      <div>
+        <h2>Built-in Functional Interfaces</h2>
+        <table>
+          <tr><th>Interface</th><th>Signature</th></tr>
+          <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td></tr>
+          <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T)</code></td></tr>
+          <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>R apply(T)</code></td></tr>
+          <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T)</code></td></tr>
+          <tr><td><code>BiFunction&lt;T,U,R&gt;</code></td><td><code>R apply(T,U)</code></td></tr>
+          <tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>T apply(T)</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 17 ═══════════════════════════════ -->
+<div class="slide" data-title="Stream API">
+  <div class="slide-header">
+    <h1>Stream API (Java 8+)</h1>
+    <div class="slide-num">17 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Pipeline: source → intermediate → terminal</h2>
+        <pre><code><span class="ty">List</span>&lt;<span class="ty">String</span>&gt; names = List.<span class="mt">of</span>(
+    <span class="st">"Alice"</span>,<span class="st">"Bob"</span>,<span class="st">"Charlie"</span>,<span class="st">"Dave"</span>);
+
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; result = names.<span class="mt">stream</span>()
+    .<span class="mt">filter</span>(n -&gt; n.<span class="mt">length</span>() &gt; <span class="nm">3</span>)   <span class="cm">// intermediate</span>
+    .<span class="mt">map</span>(<span class="ty">String</span>::<span class="mt">toUpperCase</span>)      <span class="cm">// intermediate</span>
+    .<span class="mt">sorted</span>()                       <span class="cm">// intermediate</span>
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>()); <span class="cm">// terminal</span>
+
+<span class="cm">// Reduction</span>
+<span class="ty">int</span> sum = <span class="ty">IntStream</span>.<span class="mt">rangeClosed</span>(<span class="nm">1</span>,<span class="nm">100</span>)
+                   .<span class="mt">sum</span>();  <span class="cm">// 5050</span></code></pre>
+      </div>
+      <div>
+        <h2>Collectors &amp; flatMap</h2>
+        <pre><code><span class="cm">// groupingBy</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>,<span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; byLen =
+    names.<span class="mt">stream</span>().<span class="mt">collect</span>(
+        <span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(<span class="ty">String</span>::<span class="mt">length</span>));
+
+<span class="cm">// flatMap</span>
+<span class="ty">List</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; nested = ...;
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; flat =
+    nested.<span class="mt">stream</span>()
+          .<span class="mt">flatMap</span>(<span class="ty">Collection</span>::<span class="mt">stream</span>)
+          .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+
+<span class="cm">// parallelStream for CPU-bound work</span>
+names.<span class="mt">parallelStream</span>().<span class="mt">filter</span>(...);</code></pre>
+      </div>
+    </div>
+    <div class="highlight-box"><p>🔑 Streams are <strong>lazy</strong>: intermediate ops are not evaluated until a terminal op is invoked.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 18 ═══════════════════════════════ -->
+<div class="slide" data-title="Optional">
+  <div class="slide-header">
+    <h1>Optional&lt;T&gt; — Null-Safe Programming</h1>
+    <div class="slide-num">18 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <pre><code><span class="cm">// Creation</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; a = <span class="ty">Optional</span>.<span class="mt">of</span>(<span class="st">"hello"</span>);
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; b = <span class="ty">Optional</span>.<span class="mt">empty</span>();
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; c = <span class="ty">Optional</span>.<span class="mt">ofNullable</span>(val);
+
+<span class="cm">// Retrieval</span>
+a.<span class="mt">isPresent</span>();      <span class="cm">// true</span>
+a.<span class="mt">isEmpty</span>();        <span class="cm">// false (Java 11+)</span>
+a.<span class="mt">get</span>();            <span class="cm">// "hello" (throws if empty)</span>
+a.<span class="mt">orElse</span>(<span class="st">"def"</span>);   <span class="cm">// "hello"</span>
+b.<span class="mt">orElse</span>(<span class="st">"def"</span>);   <span class="cm">// "def"</span>
+b.<span class="mt">orElseThrow</span>();    <span class="cm">// NoSuchElementException</span>
+
+<span class="cm">// Functional chaining</span>
+a.<span class="mt">map</span>(<span class="ty">String</span>::<span class="mt">toUpperCase</span>)
+ .<span class="mt">filter</span>(s -&gt; s.<span class="mt">length</span>() &gt; <span class="nm">3</span>)
+ .<span class="mt">ifPresent</span>(System.out::<span class="mt">println</span>);</code></pre>
+      </div>
+      <div>
+        <div class="card">
+          <h3>🟢 Do</h3>
+          <ul>
+            <li>Return <code>Optional</code> from methods that may not find a value</li>
+            <li>Chain with <code>map</code>, <code>flatMap</code>, <code>filter</code></li>
+            <li>Use <code>orElseGet(() → compute())</code> for lazy fallback</li>
+          </ul>
+        </div>
+        <br>
+        <div class="card" style="border-top-color: var(--accent2);">
+          <h3>🔴 Avoid</h3>
+          <ul>
+            <li>Storing <code>Optional</code> as a field (use nullable)</li>
+            <li>Using <code>.get()</code> without <code>isPresent()</code> check</li>
+            <li>Optional as method parameter</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 19 ═══════════════════════════════ -->
+<div class="slide" data-title="Concurrency — Threads & Executors">
+  <div class="slide-header">
+    <h1>Concurrency — Threads &amp; Executors</h1>
+    <div class="slide-num">19 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Creating Threads</h2>
+        <pre><code><span class="cm">// 1. Extend Thread</span>
+<span class="kw">class</span> <span class="ty">MyThread</span> <span class="kw">extends</span> <span class="ty">Thread</span> {
+  <span class="kw">public void</span> <span class="mt">run</span>() { System.out.<span class="mt">println</span>(<span class="st">"Hi"</span>); }
+}
+<span class="kw">new</span> <span class="ty">MyThread</span>().<span class="mt">start</span>();
+
+<span class="cm">// 2. Implement Runnable (preferred)</span>
+<span class="ty">Thread</span> t = <span class="kw">new</span> <span class="ty">Thread</span>(() -&gt; System.out.<span class="mt">println</span>(<span class="st">"Hi"</span>));
+t.<span class="mt">start</span>();
+
+<span class="cm">// 3. Executor framework (best practice)</span>
+<span class="ty">ExecutorService</span> pool =
+    <span class="ty">Executors</span>.<span class="mt">newFixedThreadPool</span>(<span class="nm">4</span>);
+pool.<span class="mt">submit</span>(() -&gt; <span class="mt">doWork</span>());
+pool.<span class="mt">shutdown</span>();</code></pre>
+      </div>
+      <div>
+        <h2>Synchronisation &amp; Futures</h2>
+        <pre><code><span class="cm">// synchronized method</span>
+<span class="kw">synchronized void</span> <span class="mt">increment</span>() { count++; }
+
+<span class="cm">// synchronized block</span>
+<span class="kw">synchronized</span> (<span class="kw">this</span>) { count++; }
+
+<span class="cm">// Atomic types</span>
+<span class="ty">AtomicInteger</span> ai = <span class="kw">new</span> <span class="ty">AtomicInteger</span>(<span class="nm">0</span>);
+ai.<span class="mt">incrementAndGet</span>();
+
+<span class="cm">// CompletableFuture</span>
+<span class="ty">CompletableFuture</span>&lt;<span class="ty">String</span>&gt; cf =
+  <span class="ty">CompletableFuture</span>.<span class="mt">supplyAsync</span>(() -&gt; <span class="mt">fetch</span>())
+                  .<span class="mt">thenApply</span>(<span class="ty">String</span>::<span class="mt">toUpperCase</span>);
+cf.<span class="mt">join</span>();</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 20 ═══════════════════════════════ -->
+<div class="slide" data-title="I/O & NIO.2">
+  <div class="slide-header">
+    <h1>I/O &amp; NIO.2 (java.nio.file)</h1>
+    <div class="slide-num">20 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Classic java.io</h2>
+        <pre><code><span class="cm">// Read text file</span>
+<span class="kw">try</span> (<span class="ty">BufferedReader</span> br = <span class="kw">new</span> <span class="ty">BufferedReader</span>(
+         <span class="kw">new</span> <span class="ty">FileReader</span>(<span class="st">"data.txt"</span>))) {
+  <span class="ty">String</span> line;
+  <span class="kw">while</span> ((line = br.<span class="mt">readLine</span>()) != <span class="kw">null</span>)
+      System.out.<span class="mt">println</span>(line);
+}
+
+<span class="cm">// Write text file</span>
+<span class="kw">try</span> (<span class="ty">PrintWriter</span> pw = <span class="kw">new</span> <span class="ty">PrintWriter</span>(
+         <span class="kw">new</span> <span class="ty">FileWriter</span>(<span class="st">"out.txt"</span>))) {
+  pw.<span class="mt">println</span>(<span class="st">"Hello"</span>);
+}</code></pre>
+      </div>
+      <div>
+        <h2>Modern NIO.2 (Java 7+)</h2>
+        <pre><code><span class="ty">Path</span> p = <span class="ty">Path</span>.<span class="mt">of</span>(<span class="st">"data.txt"</span>);
+
+<span class="cm">// Read all lines</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; lines = <span class="ty">Files</span>.<span class="mt">readAllLines</span>(p);
+
+<span class="cm">// Streaming (large files)</span>
+<span class="ty">Files</span>.<span class="mt">lines</span>(p)
+     .<span class="mt">filter</span>(l -&gt; !l.<span class="mt">isEmpty</span>())
+     .<span class="mt">forEach</span>(System.out::<span class="mt">println</span>);
+
+<span class="cm">// Write</span>
+<span class="ty">Files</span>.<span class="mt">writeString</span>(p, <span class="st">"content"</span>);
+
+<span class="cm">// Walk directory tree</span>
+<span class="ty">Files</span>.<span class="mt">walk</span>(<span class="ty">Path</span>.<span class="mt">of</span>(<span class="st">"."</span>))
+     .<span class="mt">filter</span>(<span class="ty">Files</span>::<span class="mt">isRegularFile</span>)
+     .<span class="mt">forEach</span>(System.out::<span class="mt">println</span>);</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 21 ═══════════════════════════════ -->
+<div class="slide" data-title="Sealed Classes & Pattern Matching (Java 17/21)">
+  <div class="slide-header">
+    <h1>Sealed Classes &amp; Pattern Matching</h1>
+    <div class="slide-num">21 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Sealed Classes (Java 17)</h2>
+        <pre><code><span class="kw">sealed interface</span> <span class="ty">Shape</span>
+    <span class="kw">permits</span> <span class="ty">Circle</span>, <span class="ty">Rect</span>, <span class="ty">Triangle</span> {}
+
+<span class="kw">record</span> <span class="ty">Circle</span>(<span class="ty">double</span> r) <span class="kw">implements</span> <span class="ty">Shape</span> {}
+<span class="kw">record</span> <span class="ty">Rect</span>(<span class="ty">double</span> w, <span class="ty">double</span> h) <span class="kw">implements</span> <span class="ty">Shape</span> {}
+<span class="kw">record</span> <span class="ty">Triangle</span>(<span class="ty">double</span> base, <span class="ty">double</span> ht)
+    <span class="kw">implements</span> <span class="ty">Shape</span> {}</code></pre>
+      </div>
+      <div>
+        <h2>Pattern Switch (Java 21)</h2>
+        <pre><code><span class="ty">double</span> <span class="mt">area</span>(<span class="ty">Shape</span> s) {
+  <span class="kw">return switch</span> (s) {
+    <span class="kw">case</span> <span class="ty">Circle</span> c    -&gt; Math.PI * c.r() * c.r();
+    <span class="kw">case</span> <span class="ty">Rect</span> r      -&gt; r.w() * r.h();
+    <span class="kw">case</span> <span class="ty">Triangle</span> t  -&gt; <span class="nm">0.5</span> * t.base() * t.ht();
+  }; <span class="cm">// exhaustiveness checked by compiler</span>
+}
+
+<span class="cm">// Guarded pattern</span>
+<span class="kw">case</span> <span class="ty">Circle</span> c <span class="kw">when</span> c.r() &lt; <span class="nm">0</span> -&gt;
+    <span class="kw">throw new</span> <span class="ty">IllegalArgumentException</span>();</code></pre>
+      </div>
+    </div>
+    <div class="highlight-box"><p>🔑 Sealed types + pattern switch together provide <strong>algebraic data type</strong> semantics with compiler-enforced exhaustiveness — a major step toward functional programming idioms.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 22 ═══════════════════════════════ -->
+<div class="slide" data-title="Enums & Annotations">
+  <div class="slide-header">
+    <h1>Enums &amp; Annotations</h1>
+    <div class="slide-num">22 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Rich Enums</h2>
+        <pre><code><span class="kw">public enum</span> <span class="ty">Planet</span> {
+  MERCURY(<span class="nm">3.303e+23</span>, <span class="nm">2.4397e6</span>),
+  EARTH  (<span class="nm">5.976e+24</span>, <span class="nm">6.37814e6</span>);
+
+  <span class="kw">private final double</span> mass, radius;
+
+  <span class="ty">Planet</span>(<span class="ty">double</span> mass, <span class="ty">double</span> radius) {
+    <span class="kw">this</span>.mass = mass; <span class="kw">this</span>.radius = radius;
+  }
+  <span class="kw">double</span> <span class="mt">surfaceGravity</span>() {
+    <span class="kw">final double</span> G = <span class="nm">6.67300E-11</span>;
+    <span class="kw">return</span> G * mass / (radius * radius);
+  }
+}
+<span class="ty">Planet</span>.<span class="mt">values</span>();      <span class="cm">// all constants</span>
+<span class="ty">Planet</span>.<span class="mt">valueOf</span>(<span class="st">"EARTH"</span>);</code></pre>
+      </div>
+      <div>
+        <h2>Custom Annotations</h2>
+        <pre><code><span class="kw">import</span> java.lang.annotation.*;
+
+<span class="kw">@Retention</span>(<span class="ty">RetentionPolicy</span>.RUNTIME)
+<span class="kw">@Target</span>(<span class="ty">ElementType</span>.METHOD)
+<span class="kw">public @interface</span> <span class="ty">Benchmark</span> {
+  <span class="ty">int</span> iterations() <span class="kw">default</span> <span class="nm">1000</span>;
+}
+
+<span class="kw">@Benchmark</span>(iterations = <span class="nm">5000</span>)
+<span class="kw">public void</span> <span class="mt">sort</span>() { ... }
+
+<span class="cm">// Read at runtime via reflection</span>
+<span class="ty">Method</span> m = ...;
+<span class="ty">Benchmark</span> b = m.<span class="mt">getAnnotation</span>(<span class="ty">Benchmark</span>.<span class="kw">class</span>);
+b.iterations();</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 23 ═══════════════════════════════ -->
+<div class="slide" data-title="Design Patterns in Java">
+  <div class="slide-header">
+    <h1>Design Patterns in Java</h1>
+    <div class="slide-num">23 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>Singleton (thread-safe)</h2>
+        <pre><code><span class="kw">public class</span> <span class="ty">Config</span> {
+  <span class="kw">private static volatile</span> <span class="ty">Config</span> instance;
+  <span class="kw">private</span> <span class="ty">Config</span>() {}
+  <span class="kw">public static</span> <span class="ty">Config</span> <span class="mt">getInstance</span>() {
+    <span class="kw">if</span> (instance == <span class="kw">null</span>)
+      <span class="kw">synchronized</span> (<span class="ty">Config</span>.<span class="kw">class</span>) {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>)
+          instance = <span class="kw">new</span> <span class="ty">Config</span>();
+      }
+    <span class="kw">return</span> instance;
+  }
+}</code></pre>
+      </div>
+      <div>
+        <h2>Builder Pattern</h2>
+        <pre><code><span class="ty">HttpRequest</span> req = <span class="ty">HttpRequest</span>.<span class="mt">newBuilder</span>()
+    .<span class="mt">uri</span>(<span class="ty">URI</span>.<span class="mt">create</span>(<span class="st">"https://api.example.com"</span>))
+    .<span class="mt">header</span>(<span class="st">"Accept"</span>, <span class="st">"application/json"</span>)
+    .<span class="mt">timeout</span>(<span class="ty">Duration</span>.<span class="mt">ofSeconds</span>(<span class="nm">10</span>))
+    .<span class="mt">GET</span>()
+    .<span class="mt">build</span>();</code></pre>
+        <br>
+        <div class="highlight-box"><p>Other key patterns: <strong>Factory, Observer, Strategy, Decorator, Proxy</strong> — all native to the Java ecosystem (see GoF).</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 24 ═══════════════════════════════ -->
+<div class="slide" data-title="Java Module System & Build Tools">
+  <div class="slide-header">
+    <h1>Module System (JPMS) &amp; Build Tools</h1>
+    <div class="slide-num">24 / 25</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <h2>module-info.java</h2>
+        <pre><code><span class="cm">// Declares a named module</span>
+<span class="kw">module</span> com.myapp.core {
+  <span class="kw">requires</span> java.net.http;       <span class="cm">// dependency</span>
+  <span class="kw">requires transitive</span> java.sql;
+  <span class="kw">exports</span> com.myapp.core.api;  <span class="cm">// public API</span>
+  <span class="kw">opens</span> com.myapp.core.model   <span class="cm">// reflection</span>
+      <span class="kw">to</span> com.fasterxml.jackson.databind;
+}</code></pre>
+        <ul>
+          <li>Strong encapsulation of internals</li>
+          <li>Reliable configuration (missing deps at startup)</li>
+          <li>Enables smaller custom runtimes via <code>jlink</code></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Build Tools Comparison</h2>
+        <table>
+          <tr><th>Tool</th><th>Config</th><th>Notable feature</th></tr>
+          <tr><td>Maven</td><td>pom.xml (XML)</td><td>Convention over config, central repo</td></tr>
+          <tr><td>Gradle</td><td>build.gradle (Groovy/Kotlin)</td><td>Incremental builds, flexible DSL</td></tr>
+          <tr><td>Ant</td><td>build.xml (XML)</td><td>Full control, legacy</td></tr>
+        </table>
+        <br>
+        <pre><code><span class="cm"># Gradle — run tests</span>
+./gradlew test
+
+<span class="cm"># Maven — package JAR</span>
+mvn package -DskipTests</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SLIDE 25 ═══════════════════════════════ -->
+<div class="slide" data-title="Summary & Java Version Milestones">
+  <div class="slide-header">
+    <h1>Summary &amp; Java Version Milestones</h1>
+    <div class="slide-num">25 / 25</div>
+  </div>
+  <div class="slide-body">
+    <table>
+      <tr><th>Version</th><th>Year</th><th>Landmark Features</th></tr>
+      <tr><td>Java 5</td><td>2004</td><td>Generics, Enums, Annotations, Autoboxing, Varargs</td></tr>
+      <tr><td>Java 8 (LTS)</td><td>2014</td><td>Lambdas, Streams, Optional, Default methods, Date-Time API</td></tr>
+      <tr><td>Java 9</td><td>2017</td><td>JPMS (Modules), JShell REPL</td></tr>
+      <tr><td>Java 11 (LTS)</td><td>2018</td><td>Local-var lambda params, HTTP Client, String methods</td></tr>
+      <tr><td>Java 14-16</td><td>2020-21</td><td>Records, Pattern instanceof, Switch expressions</td></tr>
+      <tr><td>Java 17 (LTS)</td><td>2021</td><td>Sealed classes, stronger encapsulation, macOS/AArch64</td></tr>
+      <tr><td>Java 21 (LTS)</td><td>2023</td><td>Virtual threads (Loom), Pattern switch, Sequenced collections</td></tr>
+    </table>
+    <div class="two-col" style="margin-top:14px;">
+      <div class="card">
+        <h3>📚 Further Study</h3>
+        <ul>
+          <li>Effective Java — Joshua Bloch</li>
+          <li>Java Concurrency in Practice — Goetz et al.</li>
+          <li>docs.oracle.com/en/java</li>
+          <li>JEP Index: openjdk.org/jeps</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#E8F5E9; border-top-color:#388E3C;">
+        <h3>🚀 Topics Not Covered</h3>
+        <ul>
+          <li>Reflection &amp; Dynamic Proxies</li>
+          <li>JPA / JDBC / ORM</li>
+          <li>Spring Framework</li>
+          <li>Unit testing (JUnit 5, Mockito)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slides-wrapper -->
+<div id="key-hint">Use ← → arrow keys or buttons to navigate</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total  = slides.length;
+  let cur = 0;
+
+  function showSlide(n) {
+    slides[cur].classList.remove('active');
+    cur = (n + total) % total;
+    slides[cur].classList.add('active');
+    document.getElementById('slide-counter').textContent = (cur+1) + ' / ' + total;
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').disabled = cur === total - 1;
+    document.getElementById('progress-bar').style.width = ((cur+1)/total*100) + '%';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function changeSlide(d) { showSlide(cur + d); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    changeSlide(-1);
+    if (e.key === 'Escape') { if (document.getElementById('toc-modal').classList.contains('open')) toggleToc(); }
+  });
+
+  // Build TOC
+  const tocList = document.getElementById('toc-list');
+  slides.forEach((s,i) => {
+    const li = document.createElement('li');
+    const a  = document.createElement('a');
+    a.href = '#';
+    a.textContent = (i+1) + '. ' + (s.dataset.title || 'Slide ' + (i+1));
+    a.onclick = e => { e.preventDefault(); showSlide(i); toggleToc(); };
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  function toggleToc() {
+    document.getElementById('toc-modal').classList.toggle('open');
+  }
+
+  // init
+  showSlide(0);
+</script>
+</body>
+</html>
